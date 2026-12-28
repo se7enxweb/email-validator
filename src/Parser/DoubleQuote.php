@@ -4,6 +4,7 @@ namespace Egulias\EmailValidator\Parser;
 use Egulias\EmailValidator\EmailLexer;
 use Egulias\EmailValidator\Result\ValidEmail;
 use Egulias\EmailValidator\Result\InvalidEmail;
+use Egulias\EmailValidator\Result\Reason\CRLFX2;
 use Egulias\EmailValidator\Warning\CFWSWithFWS;
 use Egulias\EmailValidator\Warning\QuotedString;
 use Egulias\EmailValidator\Result\Reason\ExpectingATEXT;
@@ -36,6 +37,12 @@ class DoubleQuote extends PartParser
         $this->lexer->moveNext();
 
         while (((array) $this->lexer->token)['type'] !== EmailLexer::S_DQUOTE && null !== ((array) $this->lexer->token)['type']) {
+            if (((array) $this->lexer->token)['type'] === EmailLexer::CRLF
+                && !$this->lexer->isNextTokenAny(array(EmailLexer::S_SP, EmailLexer::S_HTAB))
+            ) {
+                return new InvalidEmail(new CRLFX2(), ((array) $this->lexer->token)['value']);
+            }
+
             if (isset($special[((array) $this->lexer->token)['type']]) && $setSpecialsWarning) {
                 $this->warnings[CFWSWithFWS::CODE] = new CFWSWithFWS();
                 $setSpecialsWarning = false;

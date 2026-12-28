@@ -6,6 +6,7 @@ use Egulias\EmailValidator\EmailLexer;
 use Egulias\EmailValidator\MessageIDParser;
 use Egulias\EmailValidator\Result\InvalidEmail;
 use Egulias\EmailValidator\Result\Reason\ExceptionFound;
+use Egulias\EmailValidator\Result\Reason\ExpectingATEXT;
 
 class MessageIDValidation implements EmailValidation
 {
@@ -29,6 +30,10 @@ class MessageIDValidation implements EmailValidation
             if ($result->isInvalid()) {
                 /** @psalm-suppress PropertyTypeCoercion */
                 $this->error = $result;
+                return false;
+            }
+            if (strpbrk($email, "\r\n") !== false) {
+                $this->error = new InvalidEmail(new ExpectingATEXT('Line breaks are not allowed'), '');
                 return false;
             }
         } catch (\Exception $invalid) {

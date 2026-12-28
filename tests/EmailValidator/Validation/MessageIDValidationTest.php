@@ -58,7 +58,8 @@ class MessageIDValidationTest extends TestCase
              * side.
              */
             ['example(comment)@example.com'],
-            ["\r\nFWS@example.com"]
+            ["\r\nFWS@example.com"],
+            ["example@[127.0.0.1\r\n ]"]
         ];
     }
 

@@ -98,6 +98,7 @@ class RFCValidationDomainPartTest extends TestCase
             ['example@localhost\\'],
             ['example@localhost.'],
             ['example@[127.0.0.1]X'],
+            ["example@[\n]"],
             ["example@[127.0.0.1]\r\n"],
             [
                 "user@[127.0.0.1]>\r\nRSET\r\nMAIL FROM:<spoofed@victim.test>\r\n"
@@ -222,7 +223,6 @@ class RFCValidationDomainPartTest extends TestCase
             [[AddressLiteral::CODE, IPV6Deprecated::CODE, TLD::CODE], 'example@[IPv6:2001:0db8:85a3:0000:0000:8a2e:0370::]'],
             [[AddressLiteral::CODE, IPV6MaxGroups::CODE, TLD::CODE], 'example@[IPv6:2001:0db8:85a3:0000:0000:8a2e:0370:7334::]'],
             [[AddressLiteral::CODE, IPV6DoubleColon::CODE, TLD::CODE], 'example@[IPv6:1::1::1]'],
-            [[ObsoleteDTEXT::CODE, DomainLiteral::CODE, TLD::CODE], "example@[\n]"],
             [[DomainLiteral::CODE, TLD::CODE], 'example@[::1]'],
             [[DomainLiteral::CODE, TLD::CODE], 'example@[::123.45.67.178]'],
             [

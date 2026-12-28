@@ -5,6 +5,7 @@ use Egulias\EmailValidator\EmailLexer;
 use Egulias\EmailValidator\Result\Result;
 use Egulias\EmailValidator\Result\ValidEmail;
 use Egulias\EmailValidator\Result\InvalidEmail;
+use Egulias\EmailValidator\Result\Reason\CRLFX2;
 use Egulias\EmailValidator\Warning\CFWSWithFWS;
 use Egulias\EmailValidator\Warning\IPV6BadChar;
 use Egulias\EmailValidator\Result\Reason\CRNoLF;
@@ -41,6 +42,12 @@ class DomainLiteral extends PartParser
         do {
             if (((array) $this->lexer->token)['type'] === EmailLexer::C_NUL) {
                 return new InvalidEmail(new ExpectingDTEXT(), ((array) $this->lexer->token)['value']);
+            }
+
+            if (((array) $this->lexer->token)['type'] === EmailLexer::CRLF
+                && !$this->lexer->isNextTokenAny(array(EmailLexer::S_SP, EmailLexer::S_HTAB))
+            ) {
+                return new InvalidEmail(new CRLFX2(), ((array) $this->lexer->token)['value']);
             }
 
             $this->addObsoleteWarnings();
