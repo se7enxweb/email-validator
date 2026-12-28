@@ -2,12 +2,16 @@
 
 > **se7enxweb/email-validator** is a maintained fork of the `egulias/email-validator` 3.2 line. It carries the
 > security fixes of later upstream releases backported to 3.2, for projects that cannot move to
-> `egulias/email-validator` 4.0.5 (which needs PHP 8.1 and `doctrine/lexer` 3). The package replaces
-> `egulias/email-validator` at its own version, so libraries that require `^3.1` or `^3.2` accept it:
+> `egulias/email-validator` 4.0.7 (which needs PHP 8.1 and `doctrine/lexer` 3). The package provides
+> `egulias/email-validator` at its own version, so libraries that require `^3.1` or `^3.2` accept it, and
+> takes its place in the project:
 >
 > ```shell
 > composer require se7enxweb/email-validator:~3.2.7
 > ```
+>
+> Unlike the original, an address with a line break anywhere, folded or not, is invalid.
+> A daily check compares the advisories published for `egulias/email-validator` with the ones fixed here.
 >
 > Fixes per release are listed on the [releases page](https://github.com/se7enxweb/email-validator/releases).
 
