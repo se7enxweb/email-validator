@@ -176,6 +176,18 @@ class DomainPart extends PartParser
                 $literalResult = $this->parseDomainLiteral();
 
                 $this->addTLDWarnings($tldMissing);
+                if ($literalResult->isInvalid()) {
+                    return $literalResult;
+                }
+
+                $this->lexer->moveNext();
+                if (((array) $this->lexer->token)['type'] !== EmailLexer::S_EMPTY) {
+                    return new InvalidEmail(
+                        new ExpectingATEXT('Unexpected data after domain literal'),
+                        ((array) $this->lexer->token)['value']
+                    );
+                }
+
                 return $literalResult;
             }
 
