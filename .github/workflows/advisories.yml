@@ -1,0 +1,19 @@
+name: advisories
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  advisories:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    name: Advisories of the original package
+    steps:
+      - uses: actions/checkout@v4
+      - run: php .github/scripts/advisories.php
