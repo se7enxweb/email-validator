@@ -191,6 +191,10 @@ class DomainPart extends PartParser
                 return $literalResult;
             }
 
+            if (strlen($domain . ((array) $this->lexer->token)['value']) > self::DOMAIN_MAX_LENGTH) {
+                return new InvalidEmail(new DomainTooLong(), ((array) $this->lexer->token)['value']);
+            }
+
                 $labelCheck = $this->checkLabelLength();
                 if ($labelCheck->isInvalid()) {
                     return $labelCheck;
@@ -202,6 +206,9 @@ class DomainPart extends PartParser
             }
 
             $domain .= ((array) $this->lexer->token)['value'];
+            if (strlen($domain) > self::DOMAIN_MAX_LENGTH) {
+                return new InvalidEmail(new DomainTooLong(), ((array) $this->lexer->token)['value']);
+            }
 
             if (((array) $this->lexer->token)['type'] === EmailLexer::S_DOT && $this->lexer->isNextToken(EmailLexer::GENERIC)) {
                 $tldMissing = false;
@@ -300,16 +307,23 @@ class DomainPart extends PartParser
             }
             $this->label = '';
         }
-        $this->label .= ((array) $this->lexer->token)['value'];
+        if (((array) $this->lexer->token)['type'] !== EmailLexer::S_DOT) {
+            $this->label .= ((array) $this->lexer->token)['value'];
+        }
         return new ValidEmail();
     }
 
 
     private function isLabelTooLong(string $label) : bool
     {
+        if (strlen($label) > self::DOMAIN_MAX_LENGTH) {
+            return true;
+        }
+
         if (preg_match('/[^\x00-\x7F]/', $label)) {
             idn_to_ascii($label, IDNA_DEFAULT, INTL_IDNA_VARIANT_UTS46, $idnaInfo);
-            return (bool) ($idnaInfo['errors'] & IDNA_ERROR_LABEL_TOO_LONG);
+            return isset($idnaInfo['errors'])
+                && (bool) ($idnaInfo['errors'] & IDNA_ERROR_LABEL_TOO_LONG);
         }
         return strlen($label) > self::LABEL_MAX_LENGTH;
     }
