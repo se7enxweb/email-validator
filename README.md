@@ -45,7 +45,7 @@ This library aims to support RFCs:
 
 ## Requirements ##
 
- * PHP 7.2
+ * PHP 7.1
  * [Composer](https://getcomposer.org) is required for installation
  * [Spoofchecking](/src/Validation/Extra/SpoofCheckValidation.php) and [DNSCheckValidation](/src/Validation/DNSCheckValidation.php) validation requires that your PHP system has the [PHP Internationalization Libraries](https://php.net/manual/en/book.intl.php) (also known as PHP Intl)
 
